@@ -1,0 +1,23 @@
+[package]
+name = "sigmaos-expr"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+authors = ["SigmaOS Contributors"]
+description = "SigmaOS expr — evaluate expressions"
+license = "GPL-3.0-or-later"
+publish = false
+
+[lib]
+name = "sigmaos_expr"
+path = "src/lib.rs"
+crate-type = ["rlib"]
+
+[[bin]]
+name = "expr"
+path = "src/main.rs"
+
+[dependencies]
+
+[dev-dependencies]
+pretty_assertions = "1.4"
