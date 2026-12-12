@@ -1,0 +1,17 @@
+[component]
+name = "SigmaOS-expr"
+tier = 2
+stability = "stable"
+language = "rust"
+license = "GPL-3.0-or-later"
+description = "expr(1)-compatible expression evaluator"
+upstream = []
+
+[contract]
+provides = ["expr"]
+depends_on = []
+
+[maturity]
+status = "Implemented"
+test_evidence = "cargo test"
+next_milestone = "Maintained"
