@@ -22,4 +22,15 @@ cargo fmt --check
 
 ## Component notes
 
-- expr(1)-compatible expression evaluator
+- expr(1)-compatible expression evaluator: faithful port of GNU
+  coreutils 9.4 expr.c — num-bigint arithmetic (mpz_tdiv semantics),
+  eval1..eval7 precedence chain with lazy &/| evaluation, length/index/
+  substr/match keywords, multibyte string ops (glibc mbuiter semantics),
+  and a hand-written POSIX BRE engine (`:`/`match`): \(...\) groups,
+  \| alternation, \+ \? \{n,m\} intervals, \1-\9 backrefs, GNU
+  word/space/boundary ops, locale-aware [:class:] (glibc isw* tables in
+  src/classes.rs), collation-ordered bracket ranges, leftmost-longest
+  matching. strcoll is a two-key approximation of glibc en_US collation
+  (strcoll_key for comparisons, range_key for bracket ranges); exotic
+  non-Latin sequences may differ. Differential contract: byte-identical
+  stdout/stderr/exit vs GNU expr 9.4.
