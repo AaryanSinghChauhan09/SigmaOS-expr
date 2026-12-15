@@ -1,36 +1,87 @@
-use pretty_assertions::assert_eq;
-use sigmaos_expr::eval;
+use std::process::Command;
 
-fn t(v: &[&str]) -> Vec<String> {
-    v.iter().map(|s| s.to_string()).collect()
+fn run(args: &[&str]) -> (i32, String, String) {
+    let out = Command::new(env!("CARGO_BIN_EXE_expr"))
+        .args(args)
+        .output()
+        .unwrap();
+    (
+        out.status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+        String::from_utf8_lossy(&out.stderr).into_owned(),
+    )
 }
 
 #[test]
-fn arithmetic() {
-    assert_eq!(eval(&t(&["1", "+", "2"])), Some("3".into()));
-    assert_eq!(eval(&t(&["5", "*", "3"])), Some("15".into()));
-    assert_eq!(eval(&t(&["10", "/", "3"])), Some("3".into()));
-    assert_eq!(eval(&t(&["10", "%", "3"])), Some("1".into()));
-    assert_eq!(eval(&t(&["-", "5"])), Some("-5".into()));
+fn arithmetic_and_precedence() {
+    assert_eq!(
+        run(&["1", "+", "2", "*", "3"]),
+        (0, "7\n".into(), String::new())
+    );
+    assert_eq!(run(&["10", "/", "3"]), (0, "3\n".into(), String::new()));
+    assert_eq!(run(&["-7", "/", "3"]), (0, "-2\n".into(), String::new()));
+    assert_eq!(run(&["-7", "%", "3"]), (0, "-1\n".into(), String::new()));
+    assert_eq!(
+        run(&["2", "*", "99999999999999999999999999"]),
+        (0, "199999999999999999999999998\n".into(), String::new())
+    );
 }
 
 #[test]
-fn comparisons() {
-    assert_eq!(eval(&t(&["1", "=", "1"])), Some("1".into()));
-    assert_eq!(eval(&t(&["1", "!=", "2"])), Some("1".into()));
-    assert_eq!(eval(&t(&["3", ">", "2"])), Some("1".into()));
+fn keywords() {
+    assert_eq!(run(&["length", "hello"]), (0, "5\n".into(), String::new()));
+    assert_eq!(run(&["length", "héllo"]), (0, "5\n".into(), String::new()));
+    assert_eq!(
+        run(&["index", "hello", "lo"]),
+        (0, "3\n".into(), String::new())
+    );
+    assert_eq!(
+        run(&["index", "hello", "z"]),
+        (1, "0\n".into(), String::new())
+    );
+    assert_eq!(
+        run(&["substr", "hello", "2", "3"]),
+        (0, "ell\n".into(), String::new())
+    );
+    assert_eq!(
+        run(&["substr", "hello", "0", "3"]),
+        (1, "\n".into(), String::new())
+    );
 }
 
 #[test]
-fn logic() {
-    assert_eq!(eval(&t(&["1", "|", "0"])), Some("1".into()));
-    assert_eq!(eval(&t(&["0", "&", "1"])), Some("0".into()));
-    assert_eq!(eval(&t(&["!", "0"])), Some("1".into()));
+fn match_operator() {
+    assert_eq!(run(&["abc", ":", "a.*"]), (0, "3\n".into(), String::new()));
+    assert_eq!(run(&["abc", ":", "b.*"]), (1, "0\n".into(), String::new()));
+    assert_eq!(
+        run(&["abc", ":", "\\(a*\\)bc"]),
+        (0, "a\n".into(), String::new())
+    );
+    assert_eq!(
+        run(&["abc", ":", "x\\(a*\\)"]),
+        (1, "\n".into(), String::new())
+    );
+    let (rc, out, _) = run(&["match", "hello", "h\\(e*\\)l"]);
+    assert_eq!((rc, out.as_str()), (0, "e\n"));
 }
 
 #[test]
-fn functions() {
-    assert_eq!(eval(&t(&["length", "hello"])), Some("5".into()));
-    assert_eq!(eval(&t(&["substr", "hello", "2", "3"])), Some("ell".into()));
-    assert_eq!(eval(&t(&["index", "hello", "l"])), Some("3".into()));
+fn logic_and_exit_codes() {
+    assert_eq!(run(&["0", "|"]).0, 2);
+    assert_eq!(run(&["0", "|", "5"]), (0, "5\n".into(), String::new()));
+    assert_eq!(run(&["5", "&", "3"]), (0, "5\n".into(), String::new()));
+    assert_eq!(run(&["0", "&", "3"]), (1, "0\n".into(), String::new()));
+    assert_eq!(run(&["-"]), (0, "-\n".into(), String::new()));
+}
+
+#[test]
+fn syntax_errors() {
+    let (rc, _, err) = run(&["1", "!="]);
+    assert_eq!(rc, 2);
+    assert!(err.contains("missing argument"));
+    let (rc, _, err) = run(&["1", "2"]);
+    assert_eq!(rc, 2);
+    assert!(err.contains("unexpected argument"));
+    let (rc, _, _) = run(&["1", "/", "0"]);
+    assert_eq!(rc, 2);
 }
