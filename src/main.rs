@@ -77,6 +77,11 @@ fn main() {
                 print!("{h}");
                 println!();
                 println!("GNU coreutils online help: <https://www.gnu.org/software/coreutils/>");
+                if !sigmaos_expr::lc_messages_is_en() {
+                    println!(
+                        "Report any translation bugs to <https://translationproject.org/team/>"
+                    );
+                }
                 println!("Full documentation <https://www.gnu.org/software/coreutils/expr>");
                 println!("or available locally via: info '(coreutils) expr invocation'");
                 return;
