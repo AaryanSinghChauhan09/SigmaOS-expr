@@ -34,3 +34,7 @@ cargo fmt --check
   (strcoll_key for comparisons, range_key for bracket ranges); exotic
   non-Latin sequences may differ. Differential contract: byte-identical
   stdout/stderr/exit vs GNU expr 9.4.
+
+## Repository Skill
+
+- Read `.agents/skills/sigmaos-expr-maintenance/SKILL.md` before changing code, tests, manifests, or documentation.
