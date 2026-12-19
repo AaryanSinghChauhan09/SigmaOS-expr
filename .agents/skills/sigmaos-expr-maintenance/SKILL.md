@@ -1,6 +1,6 @@
 ---
 name: sigmaos-expr-maintenance
-description: Maintain SigmaOS-expr (system): expr(1)-compatible expression evaluator
+description: "Maintain SigmaOS-expr (system): expr(1)-compatible expression evaluator"
 ---
 
 # SigmaOS-expr Maintenance & Parity Skill
