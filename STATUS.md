@@ -15,7 +15,7 @@
 
 ## Contract
 
-- Provides:  expr
+- Provides:  `expr`
 - Depends on:  
 - Interconnect hook: `tools-sigmaos.sh`
 
