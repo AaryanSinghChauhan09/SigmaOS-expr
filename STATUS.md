@@ -30,6 +30,22 @@
 See `AGENTS.md` — it is the authoritative rule set (build/test gates, no-unsafe, AAA tests,
 GPL-3.0-or-later, SigmaOS identity, no upstream references, fail-fast, secure defaults).
 
+## Debian-Track Readiness (Debian/Mint-style stability)
+
+`sigmaos-expr` evaluates expressions used by Debian-track packaging/script flows:
+
+- [ ] Signed `.deb` publish into `trixie-sigmaos` via `SigmaOS-pkgs-deb/scripts/publish-deb.sh` (maintainer GPG key `SIGMAOS_DEB_SIGN_KEY` from CI secrets).
+- [ ] Repo served over HTTPS at `SIGMAOS_DEB_REPO_URL`; referenced when building the Debian live image.
+- [ ] Installed-system verification on clean trixie: `apt install sigmaos-expr`; `piuparts` install/upgrade and `autopkgtest` smoke green in CI.
+- [ ] expr output byte-identical to Debian `coreutils` expr on trixie (arithmetic, keywords, BRE match, exit codes).
+
+## Maintenance & R&D (Debian-like stability)
+
+- Track Debian `coreutils` stable releases and backport safe expression-evaluation semantics compatible with SigmaOS identity.
+- Maintain a compatibility matrix: every expr operator/keyword vs. Debian reference behavior, with exit-code fidelity notes.
+- Regression watch: run expr differential tests on every Debian point release in CI; record results in `wiki/Regression-matrix.md`.
+- Research: reproducible expr output for deterministic script-fixture generation.
+
 <!-- sigmaos-whats-next:begin -->
 
 ## What's next
